@@ -201,7 +201,7 @@ Play Sudoku Lahori free online! using notes, multiple puzzle levels and saved pr
     <button onclick="newGame()">New Game</button>
     <button onclick="checkPuzzle()">Check Puzzle</button>
     <button onclick="solvePuzzle()">Solve Puzzle</button>
-    <button id="notesButton" onclick="toggleNotes()">Notes: OFF</button>
+    <button id="notesButton" onclick="toggleNotes()" style="background-color: #287c42; color: white;">Notes: OFF</button>
     <button onclick="setDifficulty('easy')">Easy</button>
     <button onclick="setDifficulty('medium')">Medium</button>
     <button onclick="setDifficulty('hard')">Hard</button>
@@ -577,6 +577,13 @@ if (difficulty === "easy") {
         solution = savedGame.solution.map(row => row.split("").map(Number));
         difficulty = savedGame.difficulty;
     }
+
+    
+document.querySelectorAll('button[onclick^="setDifficulty("]').forEach(button => {
+    const selected = button.textContent.trim().toLowerCase() === difficulty;
+    button.style.backgroundColor = selected ? "#287c42" : "";
+    button.style.color = selected ? "white" : "";
+});
 
     originalPuzzle = puzzle.map(row => [...row]);
         const board = document.getElementById("board");
