@@ -1548,5 +1548,179 @@ status.textContent = userSnap.exists()
 
 </footer>
 
+<!-- Analytics Consent Controls -->
+<div id="analyticsConsent"
+     hidden
+     style="position:fixed; bottom:15px; left:50%;
+            transform:translateX(-50%); width:90%;
+            max-width:500px; box-sizing:border-box;
+            background:white; padding:20px;
+            border:1px solid #ccc; border-radius:12px;
+            box-shadow:0 4px 15px rgba(0,0,0,0.2);
+            z-index:9999; text-align:center;"
+     role="region" aria-labelledby="analyticsTitle">
+
+    <h3 id="analyticsTitle">Analytics Preferences</h3>
+
+    <p>We use optional analytics to understand and
+       improve Sudoku Lahori. You can accept or decline
+       analytics without affecting your ability to play.</p>
+
+    <button type="button" id="acceptAnalytics"
+            style="background:#176b3a; color:white;">
+        Accept Analytics
+    </button>
+
+    <button type="button" id="declineAnalytics"
+            style="background:#176b3a; color:white;">
+        Decline Analytics
+    </button>
+
+    <p style="font-size:13px;">
+        You may change your preferences at any time.
+        <a href="privacy.html">Privacy Policy</a>
+    </p>
+</div>
+
+<p style="text-align:center;">
+    <button type="button" id="analyticsPreferences"
+            style="font-size:13px;">
+        Analytics Preferences
+    </button>
+</p>
+
+<script>
+(function () {
+    const measurementId = "G-NM0GWVCEW";
+    const preferenceKey = "sudokuLahoriAnalyticsConsent";
+    const consentBox = document.getElementById("analyticsConsent");
+    let analyticsStarted = false;
+
+    function getPreference() {
+        try {
+            return localStorage.getItem(preferenceKey);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function savePreference(value) {
+        try {
+            localStorage.setItem(preferenceKey, value);
+        } catch (error) {
+            // Preference storage is unavailable.
+        }
+    }
+
+    window["ga-disable-" + measurementId] = true;
+
+    function startAnalytics() {
+        if (analyticsStarted) return;
+
+        analyticsStarted = true;
+        window["ga-disable-" + measurementId] = false;
+
+        window.dataLayer = window.dataLayer || [];
+
+        window.gtag = function () {
+            window.dataLayer.push(arguments);
+        };
+
+        gtag("consent", "default", {
+            analytics_storage: "granted",
+            ad_storage: "denied",
+            ad_user_data: "denied",
+            ad_personalization: "denied"
+        });
+
+        gtag("js", new Date());
+
+        gtag("config", measurementId, {
+            allow_google_signals: false,
+            allow_ad_personalization_signals: false,
+            send_page_view: false
+        });
+
+        gtag("event", "page_view", {
+            page_location: location.origin + location.pathname,
+            page_referrer: ""
+        });
+
+        const script = document.createElement("script");
+        script.async = true;
+        script.src =
+            "https://www.googletagmanager.com/gtag/js?id=" +
+            measurementId;
+
+        document.head.appendChild(script);
+    }
+
+    function stopAnalytics() {
+        window["ga-disable-" + measurementId] = true;
+
+        if (typeof window.gtag === "function") {
+            gtag("consent", "update", {
+                analytics_storage: "denied",
+                ad_storage: "denied",
+                ad_user_data: "denied",
+                ad_personalization: "denied"
+            });
+        }
+
+        document.cookie.split(";").forEach(function (cookie) {
+            const name = cookie.split("=")[0].trim();
+
+            if (name === "_ga" || name.startsWith("_ga_")) {
+                ["/", "/SUDUKO/"].forEach(function (path) {
+                    document.cookie = name +
+                        "=; Max-Age=0; path=" + path;
+                    document.cookie = name +
+                        "=; Max-Age=0; path=" + path +
+                        "; domain=" + location.hostname;
+                });
+            }
+        });
+    }
+
+    document.getElementById("acceptAnalytics")
+        .addEventListener("click", function () {
+            savePreference("accepted");
+            consentBox.hidden = true;
+
+            if (analyticsStarted) {
+                window["ga-disable-" + measurementId] = false;
+
+                gtag("consent", "update", {
+                    analytics_storage: "granted"
+                });
+            } else {
+                startAnalytics();
+            }
+        });
+
+    document.getElementById("declineAnalytics")
+        .addEventListener("click", function () {
+            savePreference("declined");
+            stopAnalytics();
+            consentBox.hidden = true;
+        });
+
+    document.getElementById("analyticsPreferences")
+        .addEventListener("click", function () {
+            consentBox.hidden = false;
+        });
+
+    const preference = getPreference();
+
+    if (preference === "accepted") {
+        startAnalytics();
+    } else if (preference === "declined") {
+        stopAnalytics();
+    } else {
+        consentBox.hidden = false;
+    }
+})();
+</script>
+
 </body>
 </html> 
