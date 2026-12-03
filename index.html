@@ -93,6 +93,45 @@
     opacity: 0.35;
     cursor: not-allowed;
 }
+/* Mobile-responsive Sudoku layout */
+@media screen and (max-width: 768px) {
+
+    #gameLayout {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 15px !important;
+    }
+
+    #board {
+        width: 100% !important;
+        max-width: 405px !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1;
+        grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(9, minmax(0, 1fr)) !important;
+        box-sizing: border-box;
+    }
+
+    #board .cell {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0;
+        min-height: 0;
+        font-size: clamp(14px, 4.5vw, 22px);
+    }
+
+    #numberKeypad {
+        width: 100% !important;
+        max-width: 405px !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        padding: 0 !important;
+        box-sizing: border-box;
+    }
+
+}
+
     </style>
 </head>
 
