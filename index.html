@@ -102,11 +102,15 @@
         justify-content: center !important;
         width: 100% !important;
         gap: 15px !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
     }
 
     #board {
         width: 100% !important;
-        max-width: 405px !important;
+        max-width: 315px !important;
         height: auto !important;
         aspect-ratio: 1 / 1;
         grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
@@ -119,12 +123,25 @@
         height: 100% !important;
         min-width: 0;
         min-height: 0;
-        font-size: clamp(14px, 4.5vw, 22px);
+        font-size: clamp(14px, 4vw, 18px);
     }
-
+            button {
+        font-size: 14px !important;
+        padding: 8px 12px !important;
+        margin: 3px !important;
+    }
+        .game-message {
+        font-size: 16px !important;
+        padding: 12px 16px !important;
+        max-width: 90vw !important;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
     #numberKeypad {
         width: 100% !important;
-        max-width: 405px !important;
+        max-width: 315px !important;
+        grid-auto-rows: 44px !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         padding: 0 !important;
         box-sizing: border-box;
@@ -445,7 +462,7 @@ function stopGameTimer() {
         let difficulty = "medium";
         window.showGameMessage = function (message) {
     const box = document.createElement("div");
-
+          box.classList.add("game-message");
     box.textContent = message;
 
     box.style.cssText = `
