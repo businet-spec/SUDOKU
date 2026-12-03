@@ -160,7 +160,7 @@ Play Sudoku Lahori free online! using notes, multiple puzzle levels and saved pr
                      background:#1769aa; color:white;
                      border:none; border-radius:6px;
                      cursor:pointer;">
-        Create Account
+Create Account
       </button>
 
       <button onclick="loginUser()"
@@ -965,6 +965,114 @@ import {
     const functions = getFunctions(app, "us-central1");
     const registerSudokuAccount = httpsCallable(functions, "registerSudokuAccount");
     const loginSudokuUser = httpsCallable(functions, "loginSudokuUser");
+        
+function showRegistrationConfirmation() {
+    return new Promise((resolve) => {
+        const dialog = document.createElement("dialog");
+
+        dialog.style.cssText = `
+            width: 420px;
+            max-width: 85vw;
+            padding: 25px;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            background: white;
+            color: #333;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        `;
+
+        dialog.innerHTML = `
+            <h3 style="text-align:center; margin-top:0;">
+                Registration Confirmation
+            </h3>
+
+            <label style="display:flex; align-items:flex-start;
+                          gap:10px; font-size:14px;
+                          line-height:1.6; text-align:left;">
+
+                <input type="checkbox"
+                       id="registrationConfirmation"
+                       style="margin-top:5px; width:auto;">
+
+                <span>
+                    I confirm that I am at least 13 years old,
+                    agree to the
+                    <a href="terms.html" target="_blank"
+                       rel="noopener noreferrer">Terms of Use</a>,
+                    and acknowledge the
+                    <a href="privacy.html" target="_blank"
+                       rel="noopener noreferrer">Privacy Policy</a>.
+                </span>
+            </label>
+
+            <div style="display:flex; gap:10px;
+                        margin-top:25px;">
+
+                <button type="button"
+                        id="registrationContinue"
+                        disabled
+                        style="flex:1; padding:10px;
+                               background:#aaa; color:white;
+                               border:none; border-radius:6px;">
+                    Continue
+                </button>
+
+                <button type="button"
+                        id="registrationCancel"
+                        style="flex:1; padding:10px;
+                               border:1px solid #aaa;
+                               border-radius:6px;">
+                    Cancel
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(dialog);
+
+        const checkbox = dialog.querySelector(
+            "#registrationConfirmation"
+        );
+
+        const continueButton = dialog.querySelector(
+            "#registrationContinue"
+        );
+
+        const cancelButton = dialog.querySelector(
+            "#registrationCancel"
+        );
+
+        function finish(confirmed) {
+            dialog.close();
+            dialog.remove();
+            resolve(confirmed);
+        }
+
+        checkbox.addEventListener("change", () => {
+            continueButton.disabled = !checkbox.checked;
+            continueButton.style.background =
+                checkbox.checked ? "#167347" : "#aaa";
+        });
+
+        continueButton.addEventListener("click", () => {
+            if (checkbox.checked) {
+                finish(true);
+            }
+        });
+
+        cancelButton.addEventListener("click", () => {
+            finish(false);
+        });
+
+        dialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            finish(false);
+        });
+
+        dialog.showModal();
+    });
+}
+
 window.createAccount = async function () {
   const userId = document.getElementById("userId").value.trim();
   const email = document.getElementById("email").value.trim();
@@ -974,13 +1082,19 @@ window.createAccount = async function () {
     window.showGameMessage("Please enter your User ID, email, and password.");
     return;
   }
+      const confirmed = await showRegistrationConfirmation();
+
+    if (!confirmed) {
+        return;
+    }
 
   try {
-    const result = await registerSudokuAccount({
-      userId,
-      email,
-      password
-    });
+const result = await registerSudokuAccount({
+    userId,
+    email,
+    password,
+    registrationConfirmed: confirmed
+});
 
     await signInWithCustomToken(auth, result.data.token);
     window.showGameMessage("Account created successfully!");
