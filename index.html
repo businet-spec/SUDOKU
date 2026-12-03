@@ -1759,7 +1759,7 @@ status.textContent = userSnap.exists()
             const name = cookie.split("=")[0].trim();
 
             if (name === "_ga" || name.startsWith("_ga_")) {
-                ["/", "/SUDUKO/"].forEach(function (path) {
+                ["/", "/SUDOKU/", "/SUDUKO/"].forEach(function (path) {
                     document.cookie = name +
                         "=; Max-Age=0; path=" + path;
                     document.cookie = name +
